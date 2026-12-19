@@ -57,6 +57,23 @@ Automatizar tarefas repetitivas da preparação das transmissões ao vivo, reduz
    pip install -r requirements.txt
 ```
 
+## Requisito: Animated Lower Thirds no OBS
+
+O Pascom Live Manager utiliza o Animated Lower Thirds para exibição dos Lower Thirds durante a transmissão.
+
+Para utilizar o projeto:
+
+1. O OBS Studio deve estar instalado.
+2. O Animated Lower Thirds deve estar instalado/disponível no OBS.
+3. O Browser Source utilizado pelo Animated Lower Thirds deve conseguir acessar os arquivos necessários.
+4. O operador deve importar o JSON gerado pelo Pascom Live Manager no Animated Lower Thirds.
+5. A importação do JSON configura os conteúdos dos painéis, slots e logos definidos pelo projeto.
+
+> **Importante:**
+> - O Pascom Live Manager não instala o Animated Lower Thirds no OBS.
+> - Também não é necessário criar manualmente todos os Lower Thirds no OBS, pois a configuração correspondente é gerada no JSON e importada pelo Animated Lower Thirds.
+> - Durante os testes, verificamos que os arquivos necessários ao Browser Source precisam estar no local esperado pelo Animated Lower Thirds. Certifique-se de que a doca personalizada e a fonte de navegador apontem para o local correto de `control-panel.html` e `browser-source.html`.
+
 ## Uso
 
 1. Execute o Pascom Live Manager:

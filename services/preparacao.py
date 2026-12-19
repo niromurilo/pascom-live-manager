@@ -15,11 +15,12 @@ from animated_lower_thirds import (
     PAINEL_LEITURAS,
     PAINEL_PIX,
     PAINEL_TITULO,
+    LowerThird,
     criar_lowers_da_liturgia,
     gerar_e_validar_json_dos_lowers,
     montar_resumo_dos_lowers,
 )
-from buscar_liturgia import URL_LITURGIA, buscar_liturgia
+from buscar_liturgia import URL_LITURGIA, LiturgiaDoDia, buscar_liturgia
 from gerador_descricao import gerar_descricao, gerar_titulo, salvar_texto
 from paroquia_config import ConfiguracaoParoquia, carregar_configuracao
 from resultado import Resultado
@@ -110,14 +111,15 @@ def executar_preparacao(
     except OSError as erro:
         return ResultadoPreparacao(sucesso=False, mensagem=f"Problema ao salvar título/descrição: {erro}")
     caminho_resumo = pasta_saida / NOME_ARQUIVO_RESUMO
-    relatorio = "\n\n".join(
-        [
-            f"TÍTULO DO VÍDEO:\n{titulo}",
-            f"DESCRIÇÃO DO VÍDEO:\n{descricao}",
-            f"LOWER THIRDS:\n{montar_resumo_dos_lowers(liturgia, lowers, caminho_json)}",
-            f"LOGOS COPIADOS:\n{montar_resumo_dos_logos(logos_copiados)}",
-            f"Arquivos gerados em: {pasta_saida}/",
-        ]
+    relatorio = montar_relatorio_transmissao(
+        nome_paroquia=nome_paroquia,
+        data_transmissao=hoje,
+        celebrante=celebrante,
+        liturgia=liturgia,
+        titulo=titulo,
+        descricao=descricao,
+        lowers=lowers,
+        logos_copiados=logos_copiados,
     )
 
     try:
@@ -204,3 +206,93 @@ def montar_resumo_dos_logos(logos_copiados: list[Path]) -> str:
         return "Nenhum logo configurado."
 
     return "\n".join(f"- {logo.name}" for logo in logos_copiados)
+
+
+def montar_relatorio_transmissao(
+    *,
+    nome_paroquia: str,
+    data_transmissao: date,
+    celebrante: str | None,
+    liturgia: LiturgiaDoDia,
+    titulo: str,
+    descricao: str,
+    lowers: list[LowerThird],
+    logos_copiados: list[Path],
+) -> str:
+    """Monta o relatório estruturado e dinâmico da transmissão preparada."""
+    divisoria_forte = "=" * 70
+    divisoria_suave = "-" * 70
+
+    partes: list[str] = [
+        f"{divisoria_forte}\nPASCOM LIVE MANAGER — RESUMO DA TRANSMISSÃO\n{divisoria_forte}",
+        (
+            f"DADOS DA CELEBRAÇÃO\n{divisoria_suave}\n"
+            f"Paróquia: {nome_paroquia}\n"
+            f"Data: {data_transmissao.strftime('%d/%m/%Y')}\n"
+            f"Celebrante: {celebrante or 'Não informado'}\n"
+            f"Liturgia: {liturgia.titulo}"
+        ),
+        f"TÍTULO DA TRANSMISSÃO\n{divisoria_suave}\n{titulo}",
+        f"DESCRIÇÃO DO VÍDEO\n{divisoria_suave}\n{descricao}",
+    ]
+
+    # Bloco Animated Lower Thirds
+    bloco_lowers = [f"ANIMATED LOWER THIRDS\n{divisoria_suave}"]
+
+    lower_p1 = next((l for l in lowers if l.painel == PAINEL_TITULO), None)
+    if lower_p1 is not None:
+        bloco_lowers.append(
+            f"PAINEL 1 — TÍTULO / CELEBRANTE\n{divisoria_suave}\n"
+            f"Nome: {lower_p1.nome}\n"
+            f"Informação: {lower_p1.info}"
+        )
+
+    lowers_p2 = [l for l in lowers if l.painel == PAINEL_LEITURAS and l.slot is not None]
+    if lowers_p2:
+        linhas_leituras = [f"PAINEL 2 — LEITURAS\n{divisoria_suave}"]
+        for l in sorted(lowers_p2, key=lambda x: x.slot or 0):
+            linhas_leituras.append(f"Slot {l.slot} — {l.nome}\nInformação: {l.info}")
+        bloco_lowers.append("\n\n".join(linhas_leituras))
+
+    lower_p3 = next((l for l in lowers if l.painel == PAINEL_PIX), None)
+    if lower_p3 is not None:
+        bloco_lowers.append(
+            f"PAINEL 3 — PIX\n{divisoria_suave}\n"
+            f"Nome: {lower_p3.nome}\n"
+            f"Informação: {lower_p3.info}"
+        )
+
+    partes.append("\n\n".join(bloco_lowers))
+
+    # Bloco Logos
+    if logos_copiados:
+        conteudo_logos = "\n".join(f"- {logo.name}" for logo in logos_copiados)
+    else:
+        conteudo_logos = "Nenhum logo configurado."
+    partes.append(f"LOGOS\n{divisoria_suave}\n{conteudo_logos}")
+
+    # Bloco Arquivos Gerados
+    arquivos = [
+        f"- {NOME_ARQUIVO_JSON}",
+        f"- {NOME_ARQUIVO_TITULO}",
+        f"- {NOME_ARQUIVO_DESCRICAO}",
+        f"- {NOME_ARQUIVO_RESUMO}",
+    ]
+    for logo in logos_copiados:
+        arquivos.append(f"- {logo.name}")
+    partes.append(f"ARQUIVOS GERADOS\n{divisoria_suave}\n" + "\n".join(arquivos))
+
+    # Bloco Observação Operacional
+    obs_operacional = (
+        f"OBSERVAÇÃO OPERACIONAL\n{divisoria_suave}\n"
+        "O Animated Lower Thirds deve estar instalado e disponível no OBS\n"
+        "Studio para utilização deste projeto.\n\n"
+        "A importação do arquivo JSON gerado pelo Pascom Live Manager configura\n"
+        "os conteúdos e configurações dos Lower Thirds no Animated Lower Thirds.\n\n"
+        "Os arquivos utilizados pelo Browser Source devem estar no local\n"
+        "esperado pelo Animated Lower Thirds.\n"
+        f"{divisoria_forte}"
+    )
+    partes.append(obs_operacional)
+
+    return "\n\n".join(partes)

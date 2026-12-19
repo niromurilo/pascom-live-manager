@@ -272,20 +272,7 @@ class JanelaPrincipal(tk.Tk):
         if resultado.sucesso:
             relatorio = resultado.relatorio or ""
 
-            arquivos = (
-                "\n\n"
-                "Arquivos gerados\n"
-                "────────────────────────\n"
-                "📄 titulo.txt\n"
-                "📄 descricao.txt\n"
-                "📄 resumo.txt\n"
-                "📄 animated_lower_thirds_liturgia.json\n"
-                "📄 logo padre\n"
-                "📄 logo leituras\n"
-                "📄 logo pix\n\n"
-            )
-
-            self.atualizar_saida(relatorio + arquivos)
+            self.atualizar_saida(relatorio)
 
             messagebox.showinfo(
                 "Pascom Live Manager",

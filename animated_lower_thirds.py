@@ -46,9 +46,13 @@ def criar_lowers_da_liturgia(
     """Cria os lowers disponiveis a partir dos dados extraidos da liturgia."""
     lower_titulo = _criar_lower_titulo(liturgia, celebrante)
     sequencia_de_leituras = _criar_sequencia_de_leituras(liturgia, preces=preces)
-    lower_pix = LowerThird(painel=3, nome="PIX DA PARÓQUIA", info=chave_pix)
+    lowers = [lower_titulo, *sequencia_de_leituras]
 
-    return [lower_titulo, *sequencia_de_leituras, lower_pix]
+    chave_pix = chave_pix.strip()
+    if chave_pix:
+        lowers.append(LowerThird(painel=PAINEL_PIX, nome="PIX DA PARÓQUIA", info=chave_pix))
+
+    return lowers
 
 
 def gerar_configuracao_importacao(
@@ -68,6 +72,10 @@ def gerar_configuracao_importacao(
     logos_por_painel = logos_por_painel or {}
     lowers_ordenados = _ordenar_lowers_por_painel_e_slot(lowers)
     _limpar_slots_dinamicos(dados)
+    if not any(lower.painel == PAINEL_PIX for lower in lowers_ordenados):
+        dados[f"alt-{PAINEL_PIX}-name"] = ""
+        dados[f"alt-{PAINEL_PIX}-info"] = ""
+        dados[f"alt-{PAINEL_PIX}-title"] = ""
     _aplicar_logos_configurados(dados, logos_por_painel)
 
     for lower in lowers_ordenados:
