@@ -45,7 +45,7 @@ def carregar_configuracao() -> ConfiguracaoParoquia:
     if not CAMINHO_ARQUIVO.exists():
         return ConfiguracaoParoquia()
 
-    dados = json.loads(CAMINHO_ARQUIVO.read_text(encoding="utf-8"))
+    dados = json.loads(CAMINHO_ARQUIVO.read_text(encoding="utf-8-sig"))
 
     return ConfiguracaoParoquia(
         caminho_logo_pix=_para_path(dados.get("caminho_logo_pix")),
