@@ -1,41 +1,16 @@
 # Roadmap
 
-## v0.1 (MVP) ✅
+## Pronto
 
-- Buscar liturgia
-- Gerar JSON Animated Lower Thirds
-- Gerar título
-- Gerar descrição
-- Gerar resumo
-- Configuração via .env
+- Busca da liturgia, título, descrição e resumo
+- JSON do Animated Lower Thirds
+- Janela, com pasta de saída e guia de uso
+- Configurações da paróquia salvas
+- Executável e instalador para Windows
 
----
-
-## v0.2 (Interface)
-
-- Interface gráfica
-- Preparar transmissão
-- Abrir pasta Output
-- Guia Operacional
-- Tela de configurações
-
----
-
-## v0.3
+## Depois
 
 - Histórico de transmissões
-- Perfil da paróquia
-- Configurações persistentes
+- Configurações de mais de uma paróquia
 
----
-
-## v0.4
-
-- Executável (.exe)
-- Instalador
-
----
-
-## v1.0
-
-Primeira versão estável.
+A lista completa do que falta está no [TODO.md](../TODO.md).

@@ -1,28 +1,5 @@
 # Releases
 
-## v0.1
+As versões prontas para baixar ficam na página de [Releases](https://github.com/niromurilo/pascom-live-manager/releases) do GitHub.
 
-Primeiro MVP funcional.
-
-Inclui:
-
-- Busca da liturgia
-- Geração do JSON do Animated Lower Thirds
-- Geração automática do título
-- Geração automática da descrição
-- Geração do resumo
-- Configuração por .env
-
----
-
-## v0.2
-
-Interface gráfica.
-
-(em desenvolvimento)
-
----
-
-## v1.0
-
-Primeira versão estável.
+A versão publicada é a **v1.1.0**, com janela, configurações salvas e instalador para Windows. O que entrou em cada versão está no [CHANGELOG](CHANGELOG.md).
