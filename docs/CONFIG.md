@@ -2,44 +2,28 @@
 
 ## Requisitos
 
-- Python 3.12+
+- Python 3.12 ou mais novo (só para rodar pelo código)
 - OBS Studio
-- obs-websocket 5.x
-- Animated Lower Thirds
+- Animated Lower Thirds (versão usada no desenvolvimento: 1.6)
 
----
+O programa não se conecta ao OBS. Ele gera um JSON, e o operador importa esse arquivo no painel do Animated Lower Thirds.
 
-## Estrutura utilizada durante o desenvolvimento
+## Animated Lower Thirds no OBS
 
-Documentos/
+1. Adicione `control-panel.html` como doca personalizada do navegador.
+2. Adicione `browser-source.html` como fonte de navegador na cena.
+3. Confira se os dois apontam para a mesma pasta do Animated Lower Thirds.
 
-├── Pascom Live Manager/
-├── Animated-Lower-Thirds_1.6/
+Em algumas versões do OBS pode ser preciso usar o endereço `file:///...` na fonte de navegador, em vez de marcar "Arquivo local".
 
----
+Não é preciso criar cada Lower Third à mão: os textos, os painéis e os logos vêm no JSON.
 
-## Configuração do OBS
+O que já foi testado nos arquivos dele: [MODIFICACOES_EXTERNAS.md](animated-lower-thirds/MODIFICACOES_EXTERNAS.md).
 
-- WebSocket habilitado
-- Porta:
-- Senha:
+## Nome da paróquia (opcional)
 
----
+Para a paróquia já vir preenchida, crie um arquivo `.env` na raiz com:
 
-## Animated Lower Thirds
-
-Versão utilizada:
-
-1.6
-
-Alterações realizadas:
-
-Consultar:
-
-docs/animated-lower-thirds/modificacoes.md
-
----
-
-## Observações
-
-Este documento deverá ser atualizado sempre que algum requisito de instalação mudar.
+```env
+NOME_PAROQUIA=Nome da paróquia
+```

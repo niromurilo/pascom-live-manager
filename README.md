@@ -1,130 +1,111 @@
 # Pascom Live Manager
 
-![Tests](https://github.com/niromurilo/pascom-live-manager/actions/workflows/tests.yml/badge.svg)
+[![Tests](https://github.com/niromurilo/pascom-live-manager/actions/workflows/tests.yml/badge.svg)](https://github.com/niromurilo/pascom-live-manager/actions/workflows/tests.yml)
 
-Sistema em Python para automatizar a preparação das transmissões da PASCOM utilizando OBS Studio e Animated Lower Thirds.
+Programa em Python que prepara os arquivos de uma transmissão de missa. Ele busca a liturgia do dia e gera o título, a descrição e os textos que aparecem na tela (Lower Thirds) no OBS Studio.
 
-## Objetivo
+Foi feito para a Pascom (Pastoral da Comunicação), para não repetir essa preparação à mão a cada missa.
 
-Automatizar tarefas repetitivas da preparação das transmissões ao vivo, reduzindo erros e economizando tempo.
+## O que ele faz
 
-## Funcionalidades
+- Busca a liturgia do dia no site da Canção Nova.
+- Gera o título, a descrição do vídeo e um resumo para conferência.
+- Gera o JSON com leituras, salmo, evangelho, preces, celebrante e PIX para o Animated Lower Thirds.
+- Copia os logos escolhidos para a pasta de saída.
+- Guarda logos, preces e chave PIX da paróquia para a próxima vez, só no computador de quem usa.
 
-- Busca automática da Liturgia do Dia (Canção Nova)
-- Geração automática de título, descrição e resumo da transmissão
-- Geração de JSON para importação no Animated Lower Thirds
-- Cópia dos logos configurados pela paróquia para a pasta de saída
-- Salvamento das configurações locais da paróquia
-- Interface gráfica para preparar a transmissão
-- Instalador automático para Windows
-- Testes automatizados
+Dá para usar pela janela (Windows) ou pelo terminal.
 
-## Estrutura de Pastas
+## Limites
+
+- **O Import é manual.** O programa gera o JSON, mas o operador clica em Import no painel do Animated Lower Thirds. O motivo está em [docs/Decisoes.md](docs/Decisoes.md), decisão 10.
+- **Depende do site da Canção Nova.** Se a página mudar, a busca precisa ser ajustada.
+- **Precisa de internet** para buscar a liturgia.
+- **A janela é só para Windows.** O OBS e o Animated Lower Thirds não vêm junto.
+
+## Instalar
+
+### Usando o instalador (Windows)
+
+1. Baixe o `.zip` na página de [Releases](https://github.com/niromurilo/pascom-live-manager/releases).
+2. Extraia o `.zip` e execute o instalador.
+
+A versão publicada é a 1.1.0. O que mudou depois dela está no [histórico](docs/CHANGELOG.md).
+
+### Pelo código
+
+Precisa do Python 3.12 ou mais novo.
+
 ```bash
-.
-├── services/             # Serviços de orquestração
-│   └── preparacao.py
-├── tests/                # Testes automatizados
-├── assets/               # Logos e ícones padrão
-├── output/               # Arquivos gerados para a transmissão (auto-gerado)
-├── docs/                 # Documentação detalhada
-├── Installer/            # Scripts do instalador (Inno Setup)
-├── README.md
-├── requirements.txt
-├── config.py
-├── configuracao_paroquia.example.json
-└── ...
+git clone https://github.com/niromurilo/pascom-live-manager.git
+cd pascom-live-manager
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-## Instalação
+## Usar
 
-### Usando o Instalador (Windows)
+Pela janela:
 
-1. Baixe o instalador (`.zip`) na aba [Releases](https://github.com/niromurilo/pascom-live-manager/releases).
-2. Extraia o `.zip` e execute o instalador, seguindo as instruções.
-
-### Instalação Manual (Desenvolvedores)
-
-1. Clone o repositório:
 ```bash
-   git clone https://github.com/niromurilo/pascom-live-manager.git pascom-live-manager
-   cd pascom-live-manager
-```
-2. Crie um ambiente virtual e instale as dependências:
-```bash
-   python -m venv .venv
-   .venv\Scripts\activate
-   pip install -r requirements.txt
+python main.py
 ```
 
-## Requisito: Animated Lower Thirds no OBS
-
-O Pascom Live Manager utiliza o Animated Lower Thirds para exibição dos Lower Thirds durante a transmissão.
-
-Para utilizar o projeto:
-
-1. O OBS Studio deve estar instalado.
-2. O Animated Lower Thirds deve estar instalado/disponível no OBS.
-3. O Browser Source utilizado pelo Animated Lower Thirds deve conseguir acessar os arquivos necessários.
-4. O operador deve importar o JSON gerado pelo Pascom Live Manager no Animated Lower Thirds.
-5. A importação do JSON configura os conteúdos dos painéis, slots e logos definidos pelo projeto.
-
-> **Importante:**
-> - O Pascom Live Manager não instala o Animated Lower Thirds no OBS.
-> - Também não é necessário criar manualmente todos os Lower Thirds no OBS, pois a configuração correspondente é gerada no JSON e importada pelo Animated Lower Thirds.
-> - Durante os testes, verificamos que os arquivos necessários ao Browser Source precisam estar no local esperado pelo Animated Lower Thirds. Certifique-se de que a doca personalizada e a fonte de navegador apontem para o local correto de `control-panel.html` e `browser-source.html`.
-
-## Uso
-
-1. Execute o Pascom Live Manager:
-```bash
-   python main.py
-```
-2. Configure logos, preces e chave PIX da paróquia pela interface gráfica — as configurações ficam salvas automaticamente para as próximas execuções.
+1. Na primeira vez, escolha os logos e preencha preces e chave PIX. Fica salvo.
+2. Informe a paróquia, o celebrante (opcional) e a pasta de saída.
 3. Clique em **Preparar transmissão**.
-4. O programa irá gerar, na pasta de saída escolhida:
-   - Título (`titulo.txt`)
-   - Descrição (`descricao.txt`)
-   - Resumo (`resumo.txt`)
-   - JSON para o Animated Lower Thirds (`animated_lower_thirds_liturgia.json`)
-   - Cópia dos logos configurados
-5. No OBS, abra o painel do Animated Lower Thirds e importe manualmente o JSON gerado.
+4. No OBS, abra o painel do Animated Lower Thirds e importe o JSON gerado.
 
-## Tecnologias
+Pelo terminal:
 
-- Python 3.12+
-- obsws-python
-- BeautifulSoup
-- Requests
-- Dataclasses
-- OBS Studio
-- Animated Lower Thirds
+```bash
+python preparar_transmissao.py --paroquia "Nome da paróquia" --celebrante "Nome do celebrante"
+```
+
+Arquivos gerados:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `titulo.txt` | Título da transmissão |
+| `descricao.txt` | Descrição do vídeo, com as citações das leituras |
+| `resumo.txt` | Tudo o que foi preparado, para conferir |
+| `animated_lower_thirds_liturgia.json` | Textos e logos para importar no Animated Lower Thirds |
+
+Como preparar o OBS: [docs/CONFIG.md](docs/CONFIG.md). Passo a passo do dia: [docs/GUIA_OPERACIONAL.md](docs/GUIA_OPERACIONAL.md).
 
 ## Testes
 
-Execute todos os testes com:
 ```bash
+pip install pytest
 pytest tests/
 ```
 
-## Roadmap
+Os testes não usam internet nem o OBS. O GitHub Actions roda os mesmos testes a cada pull request.
 
-- [x] Revisar interface gráfica
-- [x] Revisar e refatorar módulos principais
-- [x] Remover prints e código morto
-- [x] Gerar executável e instalador
-- [x] Melhorar documentação e exemplos
+## Organização do código
 
-Veja o arquivo `TODO.md` e a pasta `docs/` para detalhes.
+| Caminho | O que faz |
+|---|---|
+| `main.py`, `interface_grafica.py` | Janela em Tkinter |
+| `preparar_transmissao.py` | Mesmo processo, pelo terminal |
+| `services/preparacao.py` | Junta as etapas; a janela e o terminal usam este arquivo |
+| `buscar_liturgia.py` | Busca e lê a página da liturgia (Requests e BeautifulSoup) |
+| `gerador_descricao.py` | Título e descrição |
+| `animated_lower_thirds.py` | Monta e confere o JSON |
+| `paroquia_config.py` | Salva as configurações da paróquia |
+| `main.spec`, `PascomLiveManager.iss` | Executável (PyInstaller) e instalador (Inno Setup) |
+| `tests/` | Testes automáticos |
+| `docs/` | [Documentação](docs/Documentação.md) e registro de decisões |
 
-## Contribuição
+## O que falta
 
-Pull requests são bem-vindos! Siga o fluxo:
+Veja [TODO.md](TODO.md).
 
-- Crie uma branch a partir da `main`
-- Faça commits claros e objetivos (seguindo [Conventional Commits](https://www.conventionalcommits.org/))
-- Abra um Pull Request
+## Contribuir
+
+Crie uma branch a partir da `main`, use [Conventional Commits](https://www.conventionalcommits.org/pt-br/) e abra um pull request.
 
 ## Licença
 
-MIT
+[MIT](LICENSE)
